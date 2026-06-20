@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduManage Pro — School Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy: #0D1B2A;
+    --navy2: #162032;
+    --navy3: #1E2D40;
+    --gold: #C9A84C;
+    --gold2: #E8C96A;
+    --teal: #2EC4B6;
+    --teal2: #3DDDD0;
+    --slate: #E8EDF2;
+    --slate2: #BFC8D6;
+    --white: #FFFFFF;
+    --red: #E05C5C;
+    --green: #4CAF7D;
+    --purple: #8B5CF6;
+    --shadow: 0 4px 24px rgba(0,0,0,0.18);
+    --shadow2: 0 2px 10px rgba(0,0,0,0.10);
+    --radius: 14px;
+    --radius2: 8px;
+    --gold-glow: 0 0 18px rgba(201,168,76,0.35);
+    --teal-glow: 0 0 18px rgba(46,196,182,0.3);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    position: fixed; top: 0; left: 0;
+    width: 240px; height: 100vh;
+    background: var(--navy2);
+    border-right: 1px solid rgba(201,168,76,0.15);
+    display: flex; flex-direction: column;
+    z-index: 100;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease;
+  }
+  .sidebar-logo {
+    padding: 28px 22px 20px;
+    border-bottom: 1px solid rgba(201,168,76,0.12);
+  }
+  .sidebar-logo .logo-icon {
+    width: 42px; height: 42px; background: linear-gradient(135deg,var(--gold),var(--gold2));
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 10px;
+    box-shadow: var(--gold-glow);
+  }
+  .sidebar-logo h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px; font-weight: 800; color: var(--white); letter-spacing: 0.5px;
+  }
+  .sidebar-logo p { font-size: 11px; color: var(--slate2); margin-top: 2px; }
+  nav { flex: 1; padding: 18px 12px; overflow-y: auto; }
+  .nav-section-label {
+    font-size: 10px; font-weight: 600; color: var(--slate2);
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 0 10px 8px; margin-top: 12px;
+  }
+  .nav-btn {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; border: none; background: transparent;
+    color: var(--slate2); border-radius: var(--radius2); cursor: pointer;
+    font-size: 13.5px; font-weight: 500; transition: all 0.2s;
+    text-align: left; margin-bottom: 2px;
+  }
+  .nav-btn .nav-icon { font-size: 17px; width: 20px; text-align: center; }
+  .nav-btn:hover { background: rgba(201,168,76,0.08); color: var(--gold); }
+  .nav-btn.active { background: linear-gradient(90deg,rgba(201,168,76,0.18),transparent); color: var(--gold); border-left: 3px solid var(--gold); }
+  .sidebar-bottom {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+
+  /* ── MAIN ── */
+  #main {
+    margin-left: 240px;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  #topbar {
+    background: var(--navy2);
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+    padding: 0 32px;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 90;
+    backdrop-filter: blur(10px);
+  }
+  .topbar-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 17px; font-weight: 700; color: var(--white);
+  }
+  .topbar-right { display: flex; align-items: center; gap: 14px; }
+  .topbar-badge {
+    background: var(--navy3);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 20px; padding: 6px 14px;
+    font-size: 12.5px; color: var(--slate2); font-weight: 500;
+  }
+  .topbar-time {
+    font-size: 12px; color: var(--gold);
+    font-family: 'Montserrat', sans-serif; font-weight: 600;
+  }
+  #content { flex: 1; padding: 30px 32px; }
+
+  /* ── SECTIONS ── */
+  .section { display: none; animation: fadeIn 0.35s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+
+  /* ── DASHBOARD STATS ── */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--navy2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 100%; height: 3px;
+  }
+  .stat-card.gold::before { background: linear-gradient(90deg,var(--gold),var(--gold2)); }
+  .stat-card.teal::before { background: linear-gradient(90deg,var(--teal),var(--teal2)); }
+  .stat-card.red::before { background: linear-gradient(90deg,var(--red),#FF8585); }
+  .stat-card.purple::before { background: linear-gradient(90deg,var(--purple),#B794F4); }
+  .stat-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 14px;
+  }
+  .stat-card.gold .stat-icon { background: rgba(201,168,76,0.15); }
+  .stat-card.teal .stat-icon { background: rgba(46,196,182,0.15); }
+  .stat-card.red .stat-icon { background: rgba(224,92,92,0.15); }
+  .stat-card.purple .stat-icon { background: rgba(139,92,246,0.15); }
+  .stat-value {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 30px; font-weight: 800; color: var(--white); line-height: 1;
+  }
+  .stat-label { font-size: 12px; color: var(--slate2); margin-top: 5px; font-weight: 500; }
+  .stat-sub { font-size: 11px; color: var(--green); margin-top: 6px; font-weight: 500; }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+  }
+  .section-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 20px; font-weight: 800; color: var(--white);
+  }
+  .section-subtitle { font-size: 12.5px; color: var(--slate2); margin-top: 3px; font-weight: 400; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 10px 20px; border: none; border-radius: var(--radius2);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 7px;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg,var(--gold),var(--gold2));
+    color: var(--navy);
+    box-shadow: var(--gold-glow);
+  }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(201,168,76,0.5); }
+  .btn-teal {
+    background: linear-gradient(135deg,var(--teal),var(--teal2));
+    color: var(--navy);
+    box-shadow: var(--teal-glow);
+  }
+  .btn-teal:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(46,196,182,0.5); }
+  .btn-outline {
+    background: transparent; border: 1px solid rgba(201,168,76,0.35);
+    color: var(--gold);
+  }
+  .btn-outline:hover { background: rgba(201,168,76,0.1); border-color: var(--gold); }
+  .btn-danger {
+    background: rgba(224,92,92,0.15); border: 1px solid rgba(224,92,92,0.3);
+    color: var(--red);
+  }
+  .btn-danger:hover { background: rgba(224,92,92,0.25); }
+  .btn-sm { padding: 7px 13px; font-size: 12px; }
+
+  /* ── SORT BAR ── */
+  .sort-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: var(--navy2); border: 1px solid rgba(201,168,76,0.1);
+    border-radius: var(--radius); padding: 12px 18px; margin-bottom: 18px;
+  }
+  .sort-label { font-size: 12px; color: var(--slate2); font-weight: 600; margin-right: 4px; }
+  .sort-btn {
+    padding: 7px 15px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
+    background: var(--navy3); color: var(--slate2); font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .sort-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.08); }
+  .sort-btn.active {
+    background: linear-gradient(135deg,var(--gold),var(--gold2));
+    color: var(--navy); border-color: transparent;
+    box-shadow: var(--gold-glow);
+  }
+  .sort-divider { width: 1px; height: 22px; background: rgba(255,255,255,0.08); margin: 0 4px; }
+
+  /* ── SEARCH BAR ── */
+  .search-bar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .search-input-wrap {
+    position: relative; flex: 1; min-width: 220px;
+  }
+  .search-input-wrap .search-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 16px; color: var(--slate2);
+  }
+  .search-input {
+    width: 100%; padding: 11px 16px 11px 42px;
+    background: var(--navy2); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius2); color: var(--white); font-size: 13.5px;
+    font-family: 'Inter', sans-serif; outline: none; transition: border 0.2s;
+  }
+  .search-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.1); }
+  .search-input::placeholder { color: var(--slate2); }
+  select.filter-select {
+    padding: 11px 16px; background: var(--navy2);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius2);
+    color: var(--slate2); font-size: 13px; font-family: 'Inter', sans-serif;
+    cursor: pointer; outline: none;
+  }
+  select.filter-select:focus { border-color: var(--gold); }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: var(--navy2); border-radius: var(--radius);
+    border: 1px solid rgba(255,255,255,0.06);
+    overflow: hidden; box-shadow: var(--shadow2);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 14px 16px; text-align: left;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--gold);
+    background: rgba(201,168,76,0.06);
+    border-bottom: 1px solid rgba(201,168,76,0.12);
+    cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  thead th:hover { color: var(--gold2); }
+  tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(201,168,76,0.04); }
+  tbody td {
+    padding: 13px 16px; font-size: 13.5px; color: var(--slate);
+    vertical-align: middle;
+  }
+  .rank-badge {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; font-family: 'Montserrat', sans-serif;
+  }
+  .rank-1 { background: linear-gradient(135deg,#FFD700,#FFA500); color: var(--navy); box-shadow: 0 0 10px rgba(255,215,0,0.4); }
+  .rank-2 { background: linear-gradient(135deg,#C0C0C0,#A8A8A8); color: var(--navy); }
+  .rank-3 { background: linear-gradient(135deg,#CD7F32,#A0522D); color: var(--white); }
+  .rank-other { background: var(--navy3); color: var(--slate2); border: 1px solid rgba(255,255,255,0.08); }
+  .marks-bar { display: flex; align-items: center; gap: 8px; }
+  .marks-bg {
+    flex: 1; height: 6px; background: var(--navy3); border-radius: 3px; overflow: hidden;
+    min-width: 60px; max-width: 100px;
+  }
+  .marks-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+  .marks-val { font-weight: 600; font-size: 13px; min-width: 32px; text-align: right; }
+  .grade-badge {
+    padding: 3px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 700;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .grade-A\+ { background: rgba(76,175,125,0.2); color: var(--green); border: 1px solid rgba(76,175,125,0.3); }
+  .grade-A { background: rgba(46,196,182,0.15); color: var(--teal); border: 1px solid rgba(46,196,182,0.25); }
+  .grade-B { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid rgba(201,168,76,0.25); }
+  .grade-C { background: rgba(139,92,246,0.15); color: var(--purple); border: 1px solid rgba(139,92,246,0.25); }
+  .grade-D { background: rgba(224,92,92,0.15); color: var(--red); border: 1px solid rgba(224,92,92,0.25); }
+  .grade-F { background: rgba(224,92,92,0.25); color: var(--red); border: 1px solid rgba(224,92,92,0.4); }
+  .action-btns { display: flex; gap: 6px; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center; padding: 60px 30px;
+  }
+  .empty-state .empty-icon { font-size: 54px; margin-bottom: 16px; opacity: 0.5; }
+  .empty-state h3 { font-size: 16px; color: var(--slate2); font-weight: 600; }
+  .empty-state p { font-size: 13px; color: rgba(191,200,214,0.6); margin-top: 6px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200; backdrop-filter: blur(4px);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--navy2); border-radius: var(--radius);
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 30px; width: 90%; max-width: 560px;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    transform: translateY(20px); transition: transform 0.25s;
+  }
+  .modal-overlay.open .modal { transform: none; }
+  .modal-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 18px; font-weight: 800; color: var(--white);
+    margin-bottom: 6px;
+  }
+  .modal-subtitle { font-size: 12.5px; color: var(--slate2); margin-bottom: 24px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 11.5px; font-weight: 600; color: var(--slate2); text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 10px 14px; background: var(--navy3);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius2);
+    color: var(--white); font-size: 13.5px; font-family: 'Inter', sans-serif; outline: none;
+    transition: border 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+  }
+  .form-group select option { background: var(--navy3); }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+
+  /* ── AI IMPORT ── */
+  .ai-import-box {
+    background: var(--navy3); border: 2px dashed rgba(201,168,76,0.25);
+    border-radius: var(--radius); padding: 30px; text-align: center;
+    transition: border-color 0.2s, background 0.2s; cursor: pointer; margin-bottom: 18px;
+    position: relative;
+  }
+  .ai-import-box:hover { border-color: var(--gold); background: rgba(201,168,76,0.04); }
+  .ai-import-box.drag-over { border-color: var(--teal); background: rgba(46,196,182,0.05); }
+  .ai-icon { font-size: 38px; margin-bottom: 12px; }
+  .ai-import-box h3 { font-size: 15px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+  .ai-import-box p { font-size: 12.5px; color: var(--slate2); }
+  #ai-file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .ai-preview-text {
+    background: var(--navy3); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius2); padding: 14px; font-size: 12.5px;
+    color: var(--slate2); max-height: 140px; overflow-y: auto;
+    font-family: monospace; white-space: pre-wrap; margin-bottom: 14px;
+    display: none;
+  }
+  .ai-status {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 600; margin-bottom: 14px; display: none;
+  }
+  .ai-status.loading { color: var(--teal); }
+  .ai-status.success { color: var(--green); }
+  .ai-status.error { color: var(--red); }
+  .spinner {
+    width: 18px; height: 18px; border: 2px solid rgba(46,196,182,0.2);
+    border-top-color: var(--teal); border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── CHARTS / STATS SECTION ── */
+  .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .chart-card {
+    background: var(--navy2); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius); padding: 22px;
+  }
+  .chart-title { font-size: 13.5px; font-weight: 700; color: var(--white); margin-bottom: 18px; }
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 12px; }
+  .bar-name { font-size: 12px; color: var(--slate2); width: 28px; text-align: right; font-weight: 600; }
+  .bar-track { flex: 1; height: 10px; background: var(--navy3); border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 5px; }
+  .bar-count { font-size: 12px; color: var(--slate2); width: 24px; font-weight: 600; }
+  .pie-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .pie-legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--slate2); }
+  .pie-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .top-students { display: flex; flex-direction: column; gap: 10px; }
+  .top-student-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; background: var(--navy3); border-radius: var(--radius2);
+  }
+  .top-rank { font-size: 11px; font-weight: 800; color: var(--gold); width: 20px; font-family: 'Montserrat', sans-serif; }
+  .top-info { flex: 1; }
+  .top-name { font-size: 13px; font-weight: 600; color: var(--white); }
+  .top-class { font-size: 11px; color: var(--slate2); }
+  .top-score { font-size: 13px; font-weight: 700; color: var(--teal); font-family: 'Montserrat', sans-serif; }
+
+  /* ── NOTIFICATION ── */
+  #notification {
+    position: fixed; bottom: 28px; right: 28px;
+    background: var(--navy2); border: 1px solid rgba(201,168,76,0.25);
+    border-radius: var(--radius); padding: 14px 20px;
+    box-shadow: var(--shadow); z-index: 300;
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.3s; max-width: 320px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  #notification.show { transform: none; opacity: 1; }
+  #notification.success { border-color: rgba(76,175,125,0.4); }
+  #notification.error { border-color: rgba(224,92,92,0.4); }
+  #notif-icon { font-size: 18px; }
+  #notif-msg { font-size: 13.5px; font-weight: 500; color: var(--white); }
+
+  /* ── PAGINATION ── */
+  .pagination {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-top: 1px solid rgba(255,255,255,0.05);
+    font-size: 12.5px; color: var(--slate2);
+  }
+  .page-btns { display: flex; gap: 6px; }
+  .page-btn {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+    background: var(--navy3); color: var(--slate2); font-size: 12px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .page-btn:hover, .page-btn.active { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+
+  /* ── SETTINGS ── */
+  .settings-section { background: var(--navy2); border: 1px solid rgba(255,255,255,0.06); border-radius: var(--radius); padding: 24px; margin-bottom: 18px; }
+  .settings-section h3 { font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 10px; }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .setting-row:last-child { border: none; }
+  .setting-info h4 { font-size: 13.5px; font-weight: 600; color: var(--white); }
+  .setting-info p { font-size: 12px; color: var(--slate2); margin-top: 2px; }
+  .toggle {
+    width: 44px; height: 24px; background: var(--navy3); border-radius: 12px;
+    position: relative; cursor: pointer; transition: background 0.2s; border: none;
+  }
+  .toggle.on { background: var(--teal); }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 18px; height: 18px; background: var(--white); border-radius: 50%;
+    transition: left 0.2s;
+  }
+  .toggle.on::after { left: 23px; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(201,168,76,0.4); }
+
+  /* ── MOBILE TOPBAR TOGGLE ── */
+  #menu-toggle {
+    display: none; background: none; border: none; color: var(--gold);
+    font-size: 22px; cursor: pointer;
+  }
+  @media (max-width: 860px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: none; }
+    #main { margin-left: 0; }
+    #menu-toggle { display: block; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .analytics-grid { grid-template-columns: 1fr; }
+    #content { padding: 18px 14px; }
+    #topbar { padding: 0 16px; }
+  }
+  @media (max-width: 480px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  /* ── WELCOME BANNER ── */
+  .welcome-banner {
+    background: linear-gradient(135deg, #1E2D40 0%, #162032 60%, rgba(201,168,76,0.08) 100%);
+    border: 1px solid rgba(201,168,76,0.18);
+    border-radius: var(--radius); padding: 24px 28px; margin-bottom: 26px;
+    position: relative; overflow: hidden;
+  }
+  .welcome-banner::after {
+    content: '🎓'; position: absolute; right: 24px; top: 50%; transform: translateY(-50%);
+    font-size: 52px; opacity: 0.15;
+  }
+  .welcome-banner h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 19px; font-weight: 800; color: var(--white); margin-bottom: 4px;
+  }
+  .welcome-banner p { font-size: 13px; color: var(--slate2); }
+  .welcome-banner .gold-text { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🏫</div>
+    <h2>EduManage Pro</h2>
+    <p>School Management System</p>
+  </div>
+  <nav>
+    <div class="nav-section-label">Main</div>
+    <button class="nav-btn active" onclick="showSection('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</button>
+    <button class="nav-btn" onclick="showSection('students',this)"><span class="nav-icon">👨‍🎓</span> Students</button>
+    <button class="nav-btn" onclick="showSection('results',this)"><span class="nav-icon">📋</span> Results & Marks</button>
+    <button class="nav-btn" onclick="showSection('analytics',this)"><span class="nav-icon">📈</span> Analytics</button>
+    <div class="nav-section-label">Import</div>
+    <button class="nav-btn" onclick="showSection('ai-import',this)"><span class="nav-icon">🤖</span> AI Data Import</button>
+    <div class="nav-section-label">System</div>
+    <button class="nav-btn" onclick="showSection('settings',this)"><span class="nav-icon">⚙️</span> Settings</button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div style="font-size:11px;color:var(--slate2);text-align:center;line-height:1.5;">
+      <span style="color:var(--gold);font-weight:700;">EduManage Pro</span> v1.0<br/>
+      All data stored locally
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<div id="main">
+  <!-- TOPBAR -->
+  <header id="topbar">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <button id="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <span class="topbar-title" id="topbar-title">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-badge" id="school-name-badge">My School</span>
+      <span class="topbar-time" id="topbar-time"></span>
+    </div>
+  </header>
+
+  <div id="content">
+
+    <!-- ════ DASHBOARD ════ -->
+    <section id="section-dashboard" class="section active">
+      <div class="welcome-banner">
+        <h2>Welcome back! 👋</h2>
+        <p>Here's your school at a glance — <span class="gold-text" id="today-date"></span></p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card gold">
+          <div class="stat-icon">👨‍🎓</div>
+          <div class="stat-value" id="dash-total">0</div>
+          <div class="stat-label">Total Students</div>
+          <div class="stat-sub" id="dash-total-sub">No students yet</div>
+        </div>
+        <div class="stat-card teal">
+          <div class="stat-icon">📚</div>
+          <div class="stat-value" id="dash-classes">0</div>
+          <div class="stat-label">Active Classes</div>
+          <div class="stat-sub" id="dash-classes-sub">—</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-value" id="dash-avg">—</div>
+          <div class="stat-label">Class Average</div>
+          <div class="stat-sub" id="dash-avg-sub">—</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-value" id="dash-topper">—</div>
+          <div class="stat-label">Top Scorer</div>
+          <div class="stat-sub" id="dash-topper-sub">—</div>
+        </div>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <div class="chart-title">🏅 Grade Distribution</div>
+          <div class="bar-chart" id="grade-chart">
+            <div style="text-align:center;color:var(--slate2);font-size:13px;padding:20px;">Add students to see grade distribution</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">🌟 Top 5 Students</div>
+          <div class="top-students" id="top-students-list">
+            <div style="text-align:center;color:var(--slate2);font-size:13px;padding:20px;">No data yet</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════ STUDENTS ════ -->
+    <section id="section-students" class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-title">👨‍🎓 Students</div>
+          <div class="section-subtitle">Manage all student records</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="exportCSV()">⬇️ Export CSV</button>
+          <button class="btn btn-teal" onclick="openAddModal()">＋ Add Student</button>
+        </div>
+      </div>
+
+      <div class="sort-bar">
+        <span class="sort-label">Sort by:</span>
+        <button class="sort-btn active" id="sort-rank" onclick="sortStudents('rank')">🏅 Rank</button>
+        <button class="sort-btn" id="sort-rollno" onclick="sortStudents('rollno')">🔢 Roll No.</button>
+        <button class="sort-btn" id="sort-alpha" onclick="sortStudents('alpha')">🔤 A → Z</button>
+        <div class="sort-divider"></div>
+        <button class="sort-btn" id="sort-marks-desc" onclick="sortStudents('marks-desc')">📈 Highest Marks</button>
+        <button class="sort-btn" id="sort-marks-asc" onclick="sortStudents('marks-asc')">📉 Lowest Marks</button>
+      </div>
+
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" id="student-search" placeholder="Search by name, roll no., class…" oninput="renderStudents()"/>
+        </div>
+        <select class="filter-select" id="class-filter" onchange="renderStudents()">
+          <option value="">All Classes</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortStudents('rank')">Rank</th>
+              <th onclick="sortStudents('rollno')">Roll No.</th>
+              <th onclick="sortStudents('alpha')">Student Name</th>
+              <th>Class / Section</th>
+              <th onclick="sortStudents('marks-desc')">Total Marks</th>
+              <th>Percentage</th>
+              <th>Grade</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="student-tbody"></tbody>
+        </table>
+        <div id="student-empty" class="empty-state" style="display:none;">
+          <div class="empty-icon">📭</div>
+          <h3>No students found</h3>
+          <p>Add students manually or use AI Import to extract from photos/documents.</p>
+        </div>
+        <div class="pagination" id="student-pagination"></div>
+      </div>
+    </section>
+
+    <!-- ════ RESULTS ════ -->
+    <section id="section-results" class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-title">📋 Results & Marks</div>
+          <div class="section-subtitle">Detailed subject-wise performance</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <select class="filter-select" id="results-class-filter" onchange="renderResults()">
+            <option value="">All Classes</option>
+          </select>
+          <button class="btn btn-gold" onclick="exportResultsPDF()">⬇️ Save Results</button>
+        </div>
+      </div>
+
+      <div class="sort-bar">
+        <span class="sort-label">Sort by:</span>
+        <button class="sort-btn active" id="rs-rank" onclick="sortResults('rank')">🏅 Rank</button>
+        <button class="sort-btn" id="rs-rollno" onclick="sortResults('rollno')">🔢 Roll No.</button>
+        <button class="sort-btn" id="rs-alpha" onclick="sortResults('alpha')">🔤 A → Z</button>
+        <div class="sort-divider"></div>
+        <button class="sort-btn" id="rs-marks-desc" onclick="sortResults('marks-desc')">📈 Highest First</button>
+        <button class="sort-btn" id="rs-marks-asc" onclick="sortResults('marks-asc')">📉 Lowest First</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Roll No.</th>
+              <th>Name</th>
+              <th>Class</th>
+              <th>Math</th>
+              <th>Science</th>
+              <th>English</th>
+              <th>Social</th>
+              <th>Optional</th>
+              <th>Total</th>
+              <th>%</th>
+              <th>Grade</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+        <div id="results-empty" class="empty-state" style="display:none;">
+          <div class="empty-icon">📊</div>
+          <h3>No results yet</h3>
+          <p>Add students with marks to see results here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════ ANALYTICS ════ -->
+    <section id="section-analytics" class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-title">📈 Analytics</div>
+          <div class="section-subtitle">Performance insights at a glance</div>
+        </div>
+      </div>
+      <div class="analytics-grid" id="analytics-content">
+        <div class="chart-card">
+          <div class="chart-title">📊 Grade Distribution</div>
+          <div class="bar-chart" id="analytics-grade-chart"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">🏆 Top 10 Performers</div>
+          <div class="top-students" id="analytics-top-list"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">📚 Subject-wise Average</div>
+          <div class="bar-chart" id="analytics-subject-chart"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">📋 Class Summary</div>
+          <div id="analytics-class-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════ AI IMPORT ════ -->
+    <section id="section-ai-import" class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🤖 AI Data Import</div>
+          <div class="section-subtitle">Upload photos, screenshots, or paste messy text — AI organizes it instantly</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;">
+        <div class="chart-card">
+          <div class="chart-title">📸 Upload Image / File</div>
+          <div class="ai-import-box" id="drop-zone">
+            <input type="file" id="ai-file-input" accept="image/*,.pdf,.txt,.csv" onchange="handleFileUpload(event)"/>
+            <div class="ai-icon">📤</div>
+            <h3>Drop file here or click to browse</h3>
+            <p>Supports: JPG, PNG, PDF, TXT, CSV<br/>AI will extract student data automatically</p>
+          </div>
+          <div class="ai-preview-text" id="ai-preview"></div>
+          <div class="ai-status" id="ai-status"></div>
+          <button class="btn btn-teal" id="ai-extract-btn" style="display:none;" onclick="runAIExtraction()">🤖 Extract Data with AI</button>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">📝 Paste Messy Text / Data</div>
+          <div class="form-group" style="margin-bottom:14px;">
+            <label>Paste any student data — even messy, unformatted text</label>
+            <textarea id="paste-text" rows="8" placeholder="Example:&#10;roll 5 Raju sharma class 10A maths 78 science 85 english 70&#10;Sita Thapa, roll no 3, 10B, 90,88,76,80,72&#10;or any format — AI will understand it..."></textarea>
+          </div>
+          <button class="btn btn-gold" onclick="runPasteExtraction()" style="width:100%">🤖 Extract & Import</button>
+        </div>
+      </div>
+
+      <!-- Preview extracted data -->
+      <div id="ai-extracted-preview" style="display:none;">
+        <div class="section-header">
+          <div>
+            <div class="section-title" style="font-size:16px;">✅ Extracted Data Preview</div>
+            <div class="section-subtitle">Review before importing</div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-outline" onclick="clearExtracted()">✕ Discard</button>
+            <button class="btn btn-gold" onclick="importExtracted()">⬇️ Import All</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Roll No.</th><th>Name</th><th>Class</th><th>Math</th><th>Science</th><th>English</th><th>Social</th><th>Optional</th><th>Total</th><th>%</th><th>Grade</th></tr>
+            </thead>
+            <tbody id="extracted-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════ SETTINGS ════ -->
+    <section id="section-settings" class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-title">⚙️ Settings</div>
+          <div class="section-subtitle">Customize your school management system</div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>🏫 School Information</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>School Name</label>
+            <input type="text" id="set-school-name" placeholder="Enter school name" value="My School"/>
+          </div>
+          <div class="form-group">
+            <label>Academic Year</label>
+            <input type="text" id="set-academic-year" placeholder="e.g. 2024-2025" value="2024-2025"/>
+          </div>
+          <div class="form-group">
+            <label>Principal Name</label>
+            <input type="text" id="set-principal" placeholder="Principal's name"/>
+          </div>
+          <div class="form-group">
+            <label>Max Marks per Subject</label>
+            <input type="number" id="set-max-marks" placeholder="100" value="100"/>
+          </div>
+        </div>
+        <button class="btn btn-gold" onclick="saveSettings()">💾 Save Settings</button>
+      </div>
+
+      <div class="settings-section">
+        <h3>💾 Data Management</h3>
+        <div class="setting-row">
+          <div class="setting-info"><h4>Export All Data (JSON)</h4><p>Download complete backup of all student data</p></div>
+          <button class="btn btn-teal btn-sm" onclick="exportJSON()">⬇️ Download JSON</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><h4>Export Students (CSV)</h4><p>Download spreadsheet-ready student list</p></div>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()">⬇️ Download CSV</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><h4>Import from JSON Backup</h4><p>Restore previously exported data</p></div>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            📂 Import JSON
+            <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;"/>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><h4>Clear All Data</h4><p>Permanently delete all student records</p></div>
+          <button class="btn btn-danger btn-sm" onclick="clearAllData()">🗑️ Clear All</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>📊 Grade Thresholds</h3>
+        <div class="form-row">
+          <div class="form-group"><label>A+ (%) ≥</label><input type="number" id="grade-aplus" value="90"/></div>
+          <div class="form-group"><label>A (%) ≥</label><input type="number" id="grade-a" value="80"/></div>
+          <div class="form-group"><label>B (%) ≥</label><input type="number" id="grade-b" value="65"/></div>
+          <div class="form-group"><label>C (%) ≥</label><input type="number" id="grade-c" value="50"/></div>
+          <div class="form-group"><label>D (%) ≥</label><input type="number" id="grade-d" value="35"/></div>
+        </div>
+        <button class="btn btn-gold" onclick="saveGradeThresholds()">💾 Save Thresholds</button>
+      </div>
+    </section>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ═══════════ ADD/EDIT MODAL ═══════════ -->
+<div class="modal-overlay" id="student-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Add New Student</div>
+    <div class="modal-subtitle">Fill in student details and subject marks</div>
+    <input type="hidden" id="edit-id"/>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="f-name" placeholder="Student's full name"/>
+      </div>
+      <div class="form-group">
+        <label>Roll Number *</label>
+        <input type="number" id="f-roll" placeholder="e.g. 01"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Class *</label>
+        <input type="text" id="f-class" placeholder="e.g. 10"/>
+      </div>
+      <div class="form-group">
+        <label>Section</label>
+        <input type="text" id="f-section" placeholder="e.g. A"/>
+      </div>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--gold);letter-spacing:1px;margin:12px 0 10px;text-transform:uppercase;">Subject Marks (out of <span id="max-marks-label">100</span>)</div>
+    <div class="form-row">
+      <div class="form-group"><label>Mathematics</label><input type="number" id="f-math" placeholder="0" min="0"/></div>
+      <div class="form-group"><label>Science</label><input type="number" id="f-sci" placeholder="0" min="0"/></div>
+      <div class="form-group"><label>English</label><input type="number" id="f-eng" placeholder="0" min="0"/></div>
+      <div class="form-group"><label>Social Studies</label><input type="number" id="f-soc" placeholder="0" min="0"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Optional Subject</label><input type="number" id="f-opt" placeholder="0 (leave blank if none)" min="0"/></div>
+      <div class="form-group"><label>Optional Subject Name</label><input type="text" id="f-opt-name" placeholder="e.g. Computer, Sanskrit…"/></div>
+    </div>
+    <div class="form-group" style="margin-bottom:0">
+      <label>Address / Notes</label>
+      <input type="text" id="f-notes" placeholder="Optional notes"/>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveStudent()">💾 Save Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ VIEW MODAL ═══════════ -->
+<div class="modal-overlay" id="view-modal">
+  <div class="modal" style="max-width:480px;">
+    <div id="view-modal-content"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeViewModal()">Close</button>
+      <button class="btn btn-gold" id="view-edit-btn">✏️ Edit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ NOTIFICATION ═══════════ -->
+<div id="notification">
+  <span id="notif-icon">✅</span>
+  <span id="notif-msg">Action completed.</span>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA LAYER
+// ══════════════════════════════════════════════
+let students = JSON.parse(localStorage.getItem('edu_students') || '[]');
+let settings = JSON.parse(localStorage.getItem('edu_settings') || '{"schoolName":"My School","academicYear":"2024-2025","principal":"","maxMarks":100}');
+let gradeThresholds = JSON.parse(localStorage.getItem('edu_grades') || '{"aplus":90,"a":80,"b":65,"c":50,"d":35}');
+let currentSort = 'rank';
+let resultsSort = 'rank';
+let currentPage = 1;
+const PER_PAGE = 15;
+let extractedData = [];
+let uploadedImage = null;
+let uploadedText = null;
+
+// ══════════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════════
+function save() {
+  localStorage.setItem('edu_students', JSON.stringify(students));
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function calcTotal(s) {
+  const subjects = [s.math||0, s.science||0, s.english||0, s.social||0];
+  if (s.optional !== '' && s.optional !== null && s.optional !== undefined) subjects.push(Number(s.optional)||0);
+  return subjects.reduce((a,b)=>a+Number(b),0);
+}
+function calcMax(s) {
+  const max = settings.maxMarks || 100;
+  const count = (s.optional !== '' && s.optional !== null && s.optional !== undefined) ? 5 : 4;
+  return max * count;
+}
+function calcPct(s) {
+  const total = calcTotal(s), maxp = calcMax(s);
+  return maxp > 0 ? ((total/maxp)*100).toFixed(1) : '0.0';
+}
+function getGrade(pct) {
+  const p = parseFloat(pct);
+  if (p >= gradeThresholds.aplus) return 'A+';
+  if (p >= gradeThresholds.a) return 'A';
+  if (p >= gradeThresholds.b) return 'B';
+  if (p >= gradeThresholds.c) return 'C';
+  if (p >= gradeThresholds.d) return 'D';
+  return 'F';
+}
+function marksColor(pct) {
+  const p = parseFloat(pct);
+  if (p >= 80) return 'var(--green)';
+  if (p >= 65) return 'var(--teal)';
+  if (p >= 50) return 'var(--gold)';
+  if (p >= 35) return 'var(--purple)';
+  return 'var(--red)';
+}
+function rankStudents(list) {
+  const sorted = [...list].sort((a,b)=>calcTotal(b)-calcTotal(a));
+  sorted.forEach((s,i)=>s._rank=i+1);
+  return sorted;
+}
+function getSortedStudents(sortKey) {
+  const all = rankStudents(students);
+  switch(sortKey) {
+    case 'rank': return all.sort((a,b)=>a._rank-b._rank);
+    case 'rollno': return all.sort((a,b)=>(+a.roll)-(+b.roll));
+    case 'alpha': return all.sort((a,b)=>a.name.localeCompare(b.name));
+    case 'marks-desc': return all.sort((a,b)=>calcTotal(b)-calcTotal(a));
+    case 'marks-asc': return all.sort((a,b)=>calcTotal(a)-calcTotal(b));
+    default: return all;
+  }
+}
+function notify(msg, type='success') {
+  const n = document.getElementById('notification');
+  document.getElementById('notif-icon').textContent = type==='success'?'✅':type==='error'?'❌':'ℹ️';
+  document.getElementById('notif-msg').textContent = msg;
+  n.className = 'show ' + type;
+  clearTimeout(n._t);
+  n._t = setTimeout(()=>n.className='',3000);
+}
+function getClasses() {
+  return [...new Set(students.map(s=>s.class_).filter(Boolean))].sort();
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  const titles = {dashboard:'Dashboard',students:'Students',results:'Results & Marks',analytics:'Analytics','ai-import':'AI Data Import',settings:'Settings'};
+  document.getElementById('topbar-title').textContent = titles[id]||id;
+  if(id==='students') { updateClassFilters(); renderStudents(); }
+  if(id==='results') { updateClassFilters(); renderResults(); }
+  if(id==='dashboard') updateDashboard();
+  if(id==='analytics') renderAnalytics();
+  if(id==='settings') loadSettings();
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ══════════════════════════════════════════════
+// CLASS FILTERS
+// ══════════════════════════════════════════════
+function updateClassFilters() {
+  const classes = getClasses();
+  ['class-filter','results-class-filter'].forEach(id=>{
+    const sel = document.getElementById(id);
+    if(!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">All Classes</option>';
+    classes.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent='Class '+c; sel.appendChild(o); });
+    sel.value = cur;
+  });
+}
+
+// ══════════════════════════════════════════════
+// RENDER STUDENTS TABLE
+// ══════════════════════════════════════════════
+function sortStudents(key) {
+  currentSort = key; currentPage = 1;
+  document.querySelectorAll('[id^="sort-"]').forEach(b=>b.classList.remove('active'));
+  const map = {'rank':'sort-rank','rollno':'sort-rollno','alpha':'sort-alpha','marks-desc':'sort-marks-desc','marks-asc':'sort-marks-asc'};
+  if(map[key]) document.getElementById(map[key]).classList.add('active');
+  renderStudents();
+}
+function renderStudents() {
+  const tbody = document.getElementById('student-tbody');
+  const empty = document.getElementById('student-empty');
+  const search = document.getElementById('student-search').value.toLowerCase().trim();
+  const classF = document.getElementById('class-filter').value;
+  let list = getSortedStudents(currentSort);
+  if(search) list = list.filter(s=>
+    s.name.toLowerCase().includes(search)||
+    String(s.roll).includes(search)||
+    (s.class_||'').toLowerCase().includes(search)
+  );
+  if(classF) list = list.filter(s=>s.class_===classF);
+
+  const total = list.length;
+  const pages = Math.max(1, Math.ceil(total/PER_PAGE));
+  currentPage = Math.min(currentPage, pages);
+  const slice = list.slice((currentPage-1)*PER_PAGE, currentPage*PER_PAGE);
+
+  tbody.innerHTML = '';
+  if(!total) {
+    empty.style.display='block';
+    document.getElementById('student-pagination').innerHTML='';
+    return;
+  }
+  empty.style.display='none';
+  slice.forEach(s=>{
+    const total_m = calcTotal(s), pct = calcPct(s), grade = getGrade(pct);
+    const maxM = calcMax(s);
+    const fillPct = Math.min(100, (total_m/maxM)*100);
+    const rankN = s._rank;
+    let rankHTML = '';
+    if(rankN<=3) rankHTML = `<span class="rank-badge rank-${rankN}">${rankN}</span>`;
+    else rankHTML = `<span class="rank-badge rank-other">${rankN}</span>`;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${rankHTML}</td>
+      <td><b style="color:var(--gold)">${s.roll||'—'}</b></td>
+      <td style="font-weight:600;color:var(--white)">${s.name}</td>
+      <td>${s.class_||'—'}${s.section?'-'+s.section:''}</td>
+      <td>
+        <div class="marks-bar">
+          <div class="marks-bg"><div class="marks-fill" style="width:${fillPct}%;background:${marksColor(pct)}"></div></div>
+          <span class="marks-val" style="color:${marksColor(pct)}">${total_m}</span>
+        </div>
+      </td>
+      <td style="font-weight:600;color:${marksColor(pct)}">${pct}%</td>
+      <td><span class="grade-badge grade-${grade.replace('+','\\+')}" style="background:rgba(${gradeColorRGB(grade)},0.15);color:${gradeColorHex(grade)};border:1px solid rgba(${gradeColorRGB(grade)},0.3)">${grade}</span></td>
+      <td>
+        <div class="action-btns">
+          <button class="btn btn-outline btn-sm" onclick="viewStudent('${s.id}')">👁️</button>
+          <button class="btn btn-outline btn-sm" onclick="editStudent('${s.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">🗑️</button>
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+
+  // Pagination
+  const pag = document.getElementById('student-pagination');
+  pag.innerHTML = `<span>Showing ${(currentPage-1)*PER_PAGE+1}–${Math.min(currentPage*PER_PAGE,total)} of ${total} students</span>`;
+  if(pages>1) {
+    let pbHTML = '<div class="page-btns">';
+    for(let i=1;i<=pages;i++) pbHTML+=`<button class="page-btn${i===currentPage?' active':''}" onclick="gotoPage(${i})">${i}</button>`;
+    pbHTML+='</div>';
+    pag.innerHTML += pbHTML;
+  }
+}
+function gotoPage(p) { currentPage=p; renderStudents(); }
+function gradeColorRGB(g) {
+  const map={'A+':'76,175,125','A':'46,196,182','B':'201,168,76','C':'139,92,246','D':'224,92,92','F':'224,92,92'};
+  return map[g]||'201,168,76';
+}
+function gradeColorHex(g) {
+  const map={'A+':'#4CAF7D','A':'#2EC4B6','B':'#C9A84C','C':'#8B5CF6','D':'#E05C5C','F':'#E05C5C'};
+  return map[g]||'#C9A84C';
+}
+
+// ══════════════════════════════════════════════
+// RENDER RESULTS TABLE
+// ══════════════════════════════════════════════
+function sortResults(key) {
+  resultsSort = key;
+  document.querySelectorAll('[id^="rs-"]').forEach(b=>b.classList.remove('active'));
+  const map = {'rank':'rs-rank','rollno':'rs-rollno','alpha':'rs-alpha','marks-desc':'rs-marks-desc','marks-asc':'rs-marks-asc'};
+  if(map[key]) document.getElementById(map[key]).classList.add('active');
+  renderResults();
+}
+function renderResults() {
+  const tbody = document.getElementById('results-tbody');
+  const empty = document.getElementById('results-empty');
+  const classF = document.getElementById('results-class-filter').value;
+  let list = getSortedStudents(resultsSort);
+  if(classF) list = list.filter(s=>s.class_===classF);
+  tbody.innerHTML='';
+  if(!list.length){ empty.style.display='block'; return; }
+  empty.style.display='none';
+  list.forEach(s=>{
+    const total_m=calcTotal(s), pct=calcPct(s), grade=getGrade(pct);
+    const rankN=s._rank;
+    let rb=rankN<=3?`<span class="rank-badge rank-${rankN}">${rankN}</span>`:`<span class="rank-badge rank-other">${rankN}</span>`;
+    const optVal = (s.optional!==''&&s.optional!==null&&s.optional!==undefined)?s.optional:'—';
+    tbody.innerHTML+=`<tr>
+      <td>${rb}</td>
+      <td><b style="color:var(--gold)">${s.roll||'—'}</b></td>
+      <td style="font-weight:600;color:var(--white)">${s.name}</td>
+      <td>${s.class_||'—'}${s.section?'-'+s.section:''}</td>
+      <td>${s.math||0}</td><td>${s.science||0}</td><td>${s.english||0}</td><td>${s.social||0}</td>
+      <td>${optVal}</td>
+      <td style="font-weight:700;color:${marksColor(pct)}">${total_m}</td>
+      <td style="font-weight:700;color:${marksColor(pct)}">${pct}%</td>
+      <td><span class="grade-badge" style="background:rgba(${gradeColorRGB(grade)},0.15);color:${gradeColorHex(grade)};border:1px solid rgba(${gradeColorRGB(grade)},0.3)">${grade}</span></td>
+    </tr>`;
+  });
+}
+
+// ══════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════
+function updateDashboard() {
+  const total = students.length;
+  document.getElementById('dash-total').textContent = total;
+  document.getElementById('dash-total-sub').textContent = total ? `${total} students enrolled` : 'Add your first student';
+  const classes = getClasses();
+  document.getElementById('dash-classes').textContent = classes.length;
+  document.getElementById('dash-classes-sub').textContent = classes.length ? classes.join(', ') : 'No classes yet';
+  if(total) {
+    const avg = (students.reduce((a,s)=>a+parseFloat(calcPct(s)),0)/total).toFixed(1);
+    document.getElementById('dash-avg').textContent = avg+'%';
+    document.getElementById('dash-avg-sub').textContent = 'School average';
+    const top = getSortedStudents('marks-desc')[0];
+    document.getElementById('dash-topper').textContent = top.name.split(' ')[0];
+    document.getElementById('dash-topper-sub').textContent = calcPct(top)+'% · Roll #'+top.roll;
+  } else {
+    document.getElementById('dash-avg').textContent='—';
+    document.getElementById('dash-avg-sub').textContent='No data';
+    document.getElementById('dash-topper').textContent='—';
+    document.getElementById('dash-topper-sub').textContent='No data';
+  }
+  renderGradeChart();
+  renderTopStudents();
+}
+function renderGradeChart() {
+  const el = document.getElementById('grade-chart');
+  if(!students.length){ el.innerHTML='<div style="text-align:center;color:var(--slate2);font-size:13px;padding:20px;">Add students to see grade distribution</div>'; return; }
+  const counts={A:0,'A+':0,B:0,C:0,D:0,F:0};
+  students.forEach(s=>{ const g=getGrade(calcPct(s)); counts[g]=(counts[g]||0)+1; });
+  const colors={'A+':'#4CAF7D','A':'#2EC4B6','B':'#C9A84C','C':'#8B5CF6','D':'#FF8585','F':'#E05C5C'};
+  const order=['A+','A','B','C','D','F'];
+  const max=Math.max(...Object.values(counts))||1;
+  el.innerHTML=order.map(g=>`
+    <div class="bar-row">
+      <span class="bar-name">${g}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(counts[g]/max)*100}%;background:${colors[g]}"></div></div>
+      <span class="bar-count">${counts[g]}</span>
+    </div>`).join('');
+}
+function renderTopStudents() {
+  const el = document.getElementById('top-students-list');
+  if(!students.length){ el.innerHTML='<div style="text-align:center;color:var(--slate2);font-size:13px;padding:20px;">No data yet</div>'; return; }
+  const top5 = getSortedStudents('marks-desc').slice(0,5);
+  el.innerHTML=top5.map((s,i)=>`
+    <div class="top-student-row">
+      <span class="top-rank">#${i+1}</span>
+      <div class="top-info">
+        <div class="top-name">${s.name}</div>
+        <div class="top-class">Class ${s.class_||'—'}${s.section?'-'+s.section:''} · Roll #${s.roll||'—'}</div>
+      </div>
+      <span class="top-score">${calcPct(s)}%</span>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// ANALYTICS
+// ══════════════════════════════════════════════
+function renderAnalytics() {
+  // Grade chart
+  const el = document.getElementById('analytics-grade-chart');
+  const counts={A:0,'A+':0,B:0,C:0,D:0,F:0};
+  students.forEach(s=>{ const g=getGrade(calcPct(s)); counts[g]=(counts[g]||0)+1; });
+  const colors={'A+':'#4CAF7D','A':'#2EC4B6','B':'#C9A84C','C':'#8B5CF6','D':'#FF8585','F':'#E05C5C'};
+  const order=['A+','A','B','C','D','F'];
+  const max=Math.max(...Object.values(counts))||1;
+  el.innerHTML=order.map(g=>`
+    <div class="bar-row">
+      <span class="bar-name">${g}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(counts[g]/max)*100}%;background:${colors[g]}"></div></div>
+      <span class="bar-count">${counts[g]}</span>
+    </div>`).join('');
+
+  // Top 10
+  const topEl = document.getElementById('analytics-top-list');
+  if(!students.length){ topEl.innerHTML='<div style="text-align:center;color:var(--slate2);font-size:13px;padding:20px;">No data</div>'; }
+  else {
+    const top10 = getSortedStudents('marks-desc').slice(0,10);
+    topEl.innerHTML=top10.map((s,i)=>`
+      <div class="top-student-row">
+        <span class="top-rank">#${i+1}</span>
+        <div class="top-info"><div class="top-name">${s.name}</div><div class="top-class">Class ${s.class_||'—'} · Roll #${s.roll||'—'}</div></div>
+        <span class="top-score">${calcPct(s)}%</span>
+      </div>`).join('');
+  }
+
+  // Subject averages
+  const subEl = document.getElementById('analytics-subject-chart');
+  if(!students.length){ subEl.innerHTML='<div style="text-align:center;color:var(--slate2);font-size:13px;">No data</div>'; }
+  else {
+    const subjects=[{key:'math',label:'Math',color:'#C9A84C'},{key:'science',label:'Sci',color:'#2EC4B6'},{key:'english',label:'Eng',color:'#8B5CF6'},{key:'social',label:'Soc',color:'#4CAF7D'}];
+    const maxM = settings.maxMarks || 100;
+    const avgs = subjects.map(sub=>({
+      ...sub,
+      avg: students.length?(students.reduce((a,s)=>a+(Number(s[sub.key])||0),0)/students.length).toFixed(1):0
+    }));
+    const maxAvg = Math.max(...avgs.map(a=>parseFloat(a.avg)))||1;
+    subEl.innerHTML=avgs.map(a=>`
+      <div class="bar-row">
+        <span class="bar-name" style="width:32px;font-size:11px">${a.label}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${(a.avg/maxM)*100}%;background:${a.color}"></div></div>
+        <span class="bar-count" style="width:34px">${a.avg}</span>
+      </div>`).join('');
+  }
+
+  // Class summary
+  const classEl = document.getElementById('analytics-class-summary');
+  const classes = getClasses();
+  if(!classes.length){ classEl.innerHTML='<div style="text-align:center;color:var(--slate2);font-size:13px;padding:20px;">No data</div>'; return; }
+  classEl.innerHTML=classes.map(c=>{
+    const cStudents = students.filter(s=>s.class_===c);
+    const avg = (cStudents.reduce((a,s)=>a+parseFloat(calcPct(s)),0)/cStudents.length).toFixed(1);
+    const topS = getSortedStudents('marks-desc').find(s=>s.class_===c);
+    return `<div class="top-student-row">
+      <span class="top-rank" style="width:40px">Cl.${c}</span>
+      <div class="top-info"><div class="top-name">${cStudents.length} students · Avg: ${avg}%</div><div class="top-class">Topper: ${topS?topS.name:'—'}</div></div>
+      <span class="top-score" style="font-size:12px">${avg}%</span>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// ADD / EDIT / DELETE
+// ══════════════════════════════════════════════
+function openAddModal() {
+  document.getElementById('modal-title').textContent='Add New Student';
+  document.getElementById('edit-id').value='';
+  ['f-name','f-roll','f-class','f-section','f-math','f-sci','f-eng','f-soc','f-opt','f-opt-name','f-notes'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('max-marks-label').textContent = settings.maxMarks||100;
+  document.getElementById('student-modal').classList.add('open');
+}
+function closeModal() { document.getElementById('student-modal').classList.remove('open'); }
+function closeViewModal() { document.getElementById('view-modal').classList.remove('open'); }
+
+function saveStudent() {
+  const name = document.getElementById('f-name').value.trim();
+  const roll = document.getElementById('f-roll').value.trim();
+  const class_ = document.getElementById('f-class').value.trim();
+  if(!name) { notify('Please enter the student name','error'); return; }
+  if(!roll) { notify('Please enter a roll number','error'); return; }
+
+  const id = document.getElementById('edit-id').value || uid();
+  const student = {
+    id, name, roll: Number(roll), class_, section: document.getElementById('f-section').value.trim(),
+    math: document.getElementById('f-math').value||0,
+    science: document.getElementById('f-sci').value||0,
+    english: document.getElementById('f-eng').value||0,
+    social: document.getElementById('f-soc').value||0,
+    optional: document.getElementById('f-opt').value,
+    optionalName: document.getElementById('f-opt-name').value.trim(),
+    notes: document.getElementById('f-notes').value.trim(),
+    created: Date.now()
+  };
+  const idx = students.findIndex(s=>s.id===id);
+  if(idx>-1) students[idx]=student; else students.push(student);
+  save();
+  closeModal();
+  renderStudents();
+  updateDashboard();
+  updateClassFilters();
+  notify(idx>-1 ? 'Student updated!' : 'Student added successfully!');
+}
+
+function editStudent(id) {
+  const s = students.find(s=>s.id===id);
+  if(!s) return;
+  document.getElementById('modal-title').textContent='Edit Student';
+  document.getElementById('edit-id').value=id;
+  document.getElementById('f-name').value=s.name;
+  document.getElementById('f-roll').value=s.roll;
+  document.getElementById('f-class').value=s.class_||'';
+  document.getElementById('f-section').value=s.section||'';
+  document.getElementById('f-math').value=s.math||'';
+  document.getElementById('f-sci').value=s.science||'';
+  document.getElementById('f-eng').value=s.english||'';
+  document.getElementById('f-soc').value=s.social||'';
+  document.getElementById('f-opt').value=s.optional||'';
+  document.getElementById('f-opt-name').value=s.optionalName||'';
+  document.getElementById('f-notes').value=s.notes||'';
+  document.getElementById('max-marks-label').textContent=settings.maxMarks||100;
+  document.getElementById('student-modal').classList.add('open');
+  closeViewModal();
+}
+
+function deleteStudent(id) {
+  if(!confirm('Delete this student record? This cannot be undone.')) return;
+  students = students.filter(s=>s.id!==id);
+  save();
+  renderStudents();
+  updateDashboard();
+  updateClassFilters();
+  notify('Student deleted.','error');
+}
+
+function viewStudent(id) {
+  const s = students.find(s=>s.id===id);
+  if(!s) return;
+  const pct = calcPct(s), grade = getGrade(pct), total_m = calcTotal(s);
+  const maxM = calcMax(s);
+  document.getElementById('view-modal-content').innerHTML=`
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="width:64px;height:64px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px;">👤</div>
+      <div style="font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:var(--white)">${s.name}</div>
+      <div style="font-size:12.5px;color:var(--slate2);margin-top:4px;">Roll No. ${s.roll||'—'} · Class ${s.class_||'—'}${s.section?'-'+s.section:''}</div>
+      <div style="display:inline-block;padding:4px 16px;background:rgba(${gradeColorRGB(grade)},0.15);color:${gradeColorHex(grade)};border:1px solid rgba(${gradeColorRGB(grade)},0.3);border-radius:20px;font-size:14px;font-weight:800;margin-top:8px;font-family:'Montserrat',sans-serif;">Grade ${grade} · ${pct}%</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+      ${[['Mathematics',s.math||0],['Science',s.science||0],['English',s.english||0],['Social Studies',s.social||0],...(s.optional!==''&&s.optional!==null&&s.optional!==undefined?[[(s.optionalName||'Optional'),s.optional]]:[])]
+        .map(([label,val])=>`<div style="background:var(--navy3);border-radius:8px;padding:12px;">
+          <div style="font-size:11px;color:var(--slate2);text-transform:uppercase;letter-spacing:0.5px;">${label}</div>
+          <div style="font-size:20px;font-weight:800;color:var(--white);font-family:'Montserrat',sans-serif;">${val}</div>
+          <div style="font-size:11px;color:${marksColor((val/(settings.maxMarks||100)*100).toFixed(0))}">/ ${settings.maxMarks||100}</div>
+        </div>`).join('')}
+    </div>
+    <div style="background:var(--navy3);border-radius:8px;padding:14px;display:flex;justify-content:space-between;align-items:center;">
+      <div><div style="font-size:11px;color:var(--slate2);">TOTAL MARKS</div><div style="font-size:22px;font-weight:800;color:var(--gold);font-family:'Montserrat',sans-serif;">${total_m} / ${maxM}</div></div>
+      <div style="text-align:right;"><div style="font-size:11px;color:var(--slate2);">RANK</div><div style="font-size:22px;font-weight:800;color:var(--teal);font-family:'Montserrat',sans-serif;">#${s._rank||rankStudents(students).find(r=>r.id===id)?._rank||'—'}</div></div>
+    </div>
+    ${s.notes?`<div style="margin-top:12px;font-size:12.5px;color:var(--slate2);">📝 ${s.notes}</div>`:''}
+  `;
+  document.getElementById('view-edit-btn').onclick=()=>editStudent(id);
+  document.getElementById('view-modal').classList.add('open');
+}
+
+// ══════════════════════════════════════════════
+// AI DATA IMPORT
+// ══════════════════════════════════════════════
+async function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if(!file) return;
+  uploadedImage=null; uploadedText=null;
+
+  const previewEl = document.getElementById('ai-preview');
+  const extractBtn = document.getElementById('ai-extract-btn');
+
+  if(file.type.startsWith('image/')) {
+    // Read as base64
+    const reader = new FileReader();
+    reader.onload=e=>{
+      uploadedImage = e.target.result.split(',')[1];
+      previewEl.style.display='block';
+      previewEl.textContent=`📸 Image loaded: ${file.name} (${(file.size/1024).toFixed(1)} KB)\nClick "Extract Data with AI" to process.`;
+      extractBtn.style.display='inline-flex';
+    };
+    reader.readAsDataURL(file);
+  } else {
+    // Read as text
+    const reader = new FileReader();
+    reader.onload=e=>{
+      uploadedText = e.target.result;
+      previewEl.style.display='block';
+      previewEl.textContent=uploadedText.slice(0,600)+(uploadedText.length>600?'\n...(truncated)':'');
+      extractBtn.style.display='inline-flex';
+    };
+    reader.readAsText(file);
+  }
+}
+
+async function runAIExtraction() {
+  const statusEl = document.getElementById('ai-status');
+  statusEl.style.display='flex';
+  statusEl.className='ai-status loading';
+  statusEl.innerHTML='<div class="spinner"></div> AI is reading and extracting student data…';
+
+  try {
+    let messages;
+    if(uploadedImage) {
+      messages = [{
+        role:'user',
+        content:[
+          {type:'image',source:{type:'base64',media_type:'image/jpeg',data:uploadedImage}},
+          {type:'text',text: getExtractionPrompt()}
+        ]
+      }];
+    } else {
+      messages = [{role:'user',content: getExtractionPrompt() + '\n\nData:\n' + uploadedText}];
+    }
+
+    const data = await callClaude(messages);
+    const text = data.content.map(c=>c.text||'').join('');
+    processExtractedJSON(text, statusEl);
+  } catch(err) {
+    statusEl.className='ai-status error';
+    statusEl.innerHTML='❌ Error: '+err.message;
+  }
+}
+
+async function runPasteExtraction() {
+  const text = document.getElementById('paste-text').value.trim();
+  if(!text) { notify('Please paste some student data first','error'); return; }
+
+  const statusEl = document.getElementById('ai-status');
+  statusEl.style.display='flex';
+  statusEl.className='ai-status loading';
+  statusEl.innerHTML='<div class="spinner"></div> AI is extracting and organizing data…';
+
+  try {
+    const messages = [{role:'user',content: getExtractionPrompt() + '\n\nData:\n' + text}];
+    const data = await callClaude(messages);
+    const resText = data.content.map(c=>c.text||'').join('');
+    processExtractedJSON(resText, statusEl);
+  } catch(err) {
+    statusEl.className='ai-status error';
+    statusEl.innerHTML='❌ Error: '+err.message;
+  }
+}
+
+function getExtractionPrompt() {
+  return `You are a data extraction assistant for a school management system. Extract ALL student records from the provided data (image or text). The data may be messy, poorly formatted, handwritten-style, or have inconsistent structure.
+
+For each student, extract:
+- name (string)
+- roll (number, roll number)
+- class_ (string, class/grade level)
+- section (string, section A/B/C etc, or empty)
+- math (number, 0 if not found)
+- science (number, 0 if not found)
+- english (number, 0 if not found)
+- social (number, 0 if not found)
+- optional (number or empty string if no optional subject)
+- optionalName (string, name of optional subject)
+- notes (any extra info)
+
+Return ONLY a valid JSON array, no explanation, no markdown, no backticks. Example:
+[{"name":"Ram Sharma","roll":1,"class_":"10","section":"A","math":85,"science":78,"english":70,"social":65,"optional":88,"optionalName":"Computer","notes":""},{"name":"Sita Thapa","roll":2,"class_":"10","section":"B","math":90,"science":95,"english":88,"social":80,"optional":"","optionalName":"","notes":""}]
+
+If a subject mark is missing, use 0. If roll number is missing, use 0. Extract every student you can find.`;
+}
+
+function getExtractionPromptImage() { return getExtractionPrompt(); }
+
+async function callClaude(messages) {
+  const response = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:3000,messages})
+  });
+  if(!response.ok) throw new Error('API error '+response.status);
+  return response.json();
+}
+
+function processExtractedJSON(text, statusEl) {
+  let clean = text.replace(/```json|```/g,'').trim();
+  try {
+    const arr = JSON.parse(clean);
+    if(!Array.isArray(arr)||!arr.length) throw new Error('No data found');
+    extractedData = arr.map(s=>({...s,id:uid(),created:Date.now()}));
+    statusEl.className='ai-status success';
+    statusEl.innerHTML=`✅ Extracted ${extractedData.length} student records! Review below.`;
+    renderExtractedPreview();
+  } catch(e) {
+    // Try to find JSON array in text
+    const match = clean.match(/\[[\s\S]*\]/);
+    if(match) {
+      try {
+        const arr = JSON.parse(match[0]);
+        extractedData = arr.map(s=>({...s,id:uid(),created:Date.now()}));
+        statusEl.className='ai-status success';
+        statusEl.innerHTML=`✅ Extracted ${extractedData.length} student records!`;
+        renderExtractedPreview();
+        return;
+      } catch(e2){}
+    }
+    statusEl.className='ai-status error';
+    statusEl.innerHTML='❌ Could not parse extracted data. Try with clearer input.';
+  }
+}
+
+function renderExtractedPreview() {
+  const preview = document.getElementById('ai-extracted-preview');
+  const tbody = document.getElementById('extracted-tbody');
+  preview.style.display='block';
+  tbody.innerHTML='';
+  extractedData.forEach((s,i)=>{
+    const total_m=calcTotal(s),pct=calcPct(s),grade=getGrade(pct);
+    tbody.innerHTML+=`<tr>
+      <td>${i+1}</td>
+      <td>${s.roll||'—'}</td>
+      <td style="font-weight:600;color:var(--white)">${s.name||'Unknown'}</td>
+      <td>${s.class_||'—'}${s.section?'-'+s.section:''}</td>
+      <td>${s.math||0}</td><td>${s.science||0}</td><td>${s.english||0}</td><td>${s.social||0}</td>
+      <td>${s.optional!==''&&s.optional!==null&&s.optional!==undefined?s.optional:'—'}</td>
+      <td style="font-weight:700;color:${marksColor(pct)}">${total_m}</td>
+      <td style="font-weight:700;color:${marksColor(pct)}">${pct}%</td>
+      <td><span style="color:${gradeColorHex(grade)};font-weight:700">${grade}</span></td>
+    </tr>`;
+  });
+  preview.scrollIntoView({behavior:'smooth'});
+}
+
+function importExtracted() {
+  if(!extractedData.length) return;
+  students.push(...extractedData);
+  save();
+  extractedData=[];
+  document.getElementById('ai-extracted-preview').style.display='none';
+  document.getElementById('ai-status').style.display='none';
+  document.getElementById('ai-preview').style.display='none';
+  document.getElementById('ai-extract-btn').style.display='none';
+  document.getElementById('paste-text').value='';
+  updateDashboard(); updateClassFilters();
+  notify(`✅ ${extractedData.length||'All'} students imported successfully!`);
+  showSection('students', document.querySelector('.nav-btn:nth-child(2)'));
+  setTimeout(()=>renderStudents(),100);
+}
+function clearExtracted() {
+  extractedData=[];
+  document.getElementById('ai-extracted-preview').style.display='none';
+}
+
+// ══════════════════════════════════════════════
+// EXPORT / IMPORT
+// ══════════════════════════════════════════════
+function exportCSV() {
+  if(!students.length){ notify('No students to export','error'); return; }
+  const ranked = rankStudents(students);
+  const headers=['Rank','Roll No.','Name','Class','Section','Math','Science','English','Social','Optional','Total Marks','Percentage','Grade'];
+  const rows = ranked.map(s=>[
+    s._rank, s.roll, `"${s.name}"`, s.class_||'', s.section||'',
+    s.math||0, s.science||0, s.english||0, s.social||0,
+    s.optional!==''&&s.optional!==null&&s.optional!==undefined?s.optional:'',
+    calcTotal(s), calcPct(s)+'%', getGrade(calcPct(s))
+  ]);
+  const csv = [headers, ...rows].map(r=>r.join(',')).join('\n');
+  download(`${settings.schoolName||'School'}_Students.csv`, 'text/csv', csv);
+  notify('CSV exported successfully!');
+}
+function exportJSON() {
+  const data = {students, settings, gradeThresholds, exported: new Date().toISOString()};
+  download(`${settings.schoolName||'School'}_Backup.json`, 'application/json', JSON.stringify(data,null,2));
+  notify('Backup JSON exported!');
+}
+function importJSON(event) {
+  const file = event.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload=e=>{
+    try {
+      const data=JSON.parse(e.target.result);
+      if(data.students&&Array.isArray(data.students)){
+        if(!confirm(`Import ${data.students.length} students? Existing data will be merged.`)) return;
+        const newIds=new Set(data.students.map(s=>s.id));
+        const merged=[...students.filter(s=>!newIds.has(s.id)), ...data.students];
+        students=merged;
+        if(data.settings) { settings=data.settings; save(); }
+        save();
+        updateDashboard(); updateClassFilters(); renderStudents();
+        notify(`Imported ${data.students.length} students!`);
+      } else notify('Invalid file format','error');
+    } catch(err){ notify('Could not read file','error'); }
+  };
+  reader.readAsText(file);
+}
+function exportResultsPDF() {
+  // Print the results table as a formatted page
+  const ranked = getSortedStudents(resultsSort);
+  let html=`<!DOCTYPE html><html><head><title>Results — ${settings.schoolName||'School'}</title>
+  <style>body{font-family:Arial,sans-serif;padding:20px;color:#111}h1{color:#0D1B2A;margin-bottom:4px}p{color:#666;font-size:13px;margin-bottom:20px}table{width:100%;border-collapse:collapse}th{background:#0D1B2A;color:#C9A84C;padding:8px;font-size:12px;text-align:left}td{padding:7px 8px;border-bottom:1px solid #eee;font-size:12px}tr:nth-child(even){background:#f9f9f9}.footer{margin-top:20px;font-size:11px;color:#999}</style></head><body>
+  <h1>🏫 ${settings.schoolName||'School'} — Results</h1>
+  <p>Academic Year: ${settings.academicYear||'—'} &nbsp;|&nbsp; Generated: ${new Date().toLocaleDateString()}</p>
+  <table><tr><th>Rank</th><th>Roll</th><th>Name</th><th>Class</th><th>Math</th><th>Sci</th><th>Eng</th><th>Soc</th><th>Opt</th><th>Total</th><th>%</th><th>Grade</th></tr>`;
+  ranked.forEach(s=>{
+    const pct=calcPct(s),grade=getGrade(pct),total_m=calcTotal(s);
+    html+=`<tr><td>${s._rank}</td><td>${s.roll||'—'}</td><td><b>${s.name}</b></td><td>${s.class_||'—'}${s.section?'-'+s.section:''}</td><td>${s.math||0}</td><td>${s.science||0}</td><td>${s.english||0}</td><td>${s.social||0}</td><td>${s.optional!==''&&s.optional!==null&&s.optional!==undefined?s.optional:'—'}</td><td><b>${total_m}</b></td><td>${pct}%</td><td><b>${grade}</b></td></tr>`;
+  });
+  html+=`</table><div class="footer">EduManage Pro — School Management System</div></body></html>`;
+  const w=window.open('','_blank'); w.document.write(html); w.document.close(); w.print();
+}
+function download(filename, mime, content) {
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type:mime}));
+  a.download=filename; a.click();
+}
+function clearAllData() {
+  if(!confirm('⚠️ This will permanently delete ALL student records. Are you absolutely sure?')) return;
+  students=[]; save();
+  updateDashboard(); renderStudents(); updateClassFilters();
+  notify('All data cleared.','error');
+}
+
+// ══════════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════════
+function loadSettings() {
+  document.getElementById('set-school-name').value=settings.schoolName||'';
+  document.getElementById('set-academic-year').value=settings.academicYear||'';
+  document.getElementById('set-principal').value=settings.principal||'';
+  document.getElementById('set-max-marks').value=settings.maxMarks||100;
+  document.getElementById('grade-aplus').value=gradeThresholds.aplus||90;
+  document.getElementById('grade-a').value=gradeThresholds.a||80;
+  document.getElementById('grade-b').value=gradeThresholds.b||65;
+  document.getElementById('grade-c').value=gradeThresholds.c||50;
+  document.getElementById('grade-d').value=gradeThresholds.d||35;
+}
+function saveSettings() {
+  settings.schoolName=document.getElementById('set-school-name').value.trim()||'My School';
+  settings.academicYear=document.getElementById('set-academic-year').value.trim();
+  settings.principal=document.getElementById('set-principal').value.trim();
+  settings.maxMarks=Number(document.getElementById('set-max-marks').value)||100;
+  localStorage.setItem('edu_settings',JSON.stringify(settings));
+  document.getElementById('school-name-badge').textContent=settings.schoolName;
+  notify('Settings saved!');
+}
+function saveGradeThresholds() {
+  gradeThresholds.aplus=Number(document.getElementById('grade-aplus').value)||90;
+  gradeThresholds.a=Number(document.getElementById('grade-a').value)||80;
+  gradeThresholds.b=Number(document.getElementById('grade-b').value)||65;
+  gradeThresholds.c=Number(document.getElementById('grade-c').value)||50;
+  gradeThresholds.d=Number(document.getElementById('grade-d').value)||35;
+  localStorage.setItem('edu_grades',JSON.stringify(gradeThresholds));
+  notify('Grade thresholds saved!');
+}
+
+// ══════════════════════════════════════════════
+// TIME / DATE
+// ══════════════════════════════════════════════
+function updateTime() {
+  const now=new Date();
+  document.getElementById('topbar-time').textContent=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('today-date').textContent=now.toLocaleDateString([],{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+setInterval(updateTime,1000); updateTime();
+
+// ══════════════════════════════════════════════
+// DRAG & DROP
+// ══════════════════════════════════════════════
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag-over');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag-over'));
+dz.addEventListener('drop',e=>{
+  e.preventDefault(); dz.classList.remove('drag-over');
+  const file=e.dataTransfer.files[0];
+  if(file){ document.getElementById('ai-file-input').files=e.dataTransfer.files; handleFileUpload({target:{files:e.dataTransfer.files}}); }
+});
+
+// ══════════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ══════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') { closeModal(); closeViewModal(); }
+  if((e.ctrlKey||e.metaKey)&&e.key==='n') { e.preventDefault(); openAddModal(); }
+});
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+updateDashboard();
+document.getElementById('school-name-badge').textContent = settings.schoolName||'My School';
+
+// Load demo data if first time
+if(!students.length && !localStorage.getItem('edu_demo_loaded')) {
+  const demo=[
+    {id:uid(),name:'Aarav Sharma',roll:1,class_:'10',section:'A',math:92,science:88,english:85,social:78,optional:90,optionalName:'Computer',notes:'',created:Date.now()},
+    {id:uid(),name:'Priya Thapa',roll:2,class_:'10',section:'A',math:78,science:82,english:90,social:85,optional:88,optionalName:'Computer',notes:'',created:Date.now()},
+    {id:uid(),name:'Rajan Poudel',roll:3,class_:'10',section:'A',math:65,science:70,english:72,social:68,optional:60,optionalName:'Computer',notes:'',created:Date.now()},
+    {id:uid(),name:'Sita Gurung',roll:4,class_:'10',section:'B',math:95,science:97,english:88,social:90,optional:94,optionalName:'Health',notes:'',created:Date.now()},
+    {id:uid(),name:'Bikash KC',roll:5,class_:'10',section:'B',math:45,science:52,english:60,social:48,optional:55,optionalName:'Health',notes:'',created:Date.now()},
+    {id:uid(),name:'Anita Rai',roll:6,class_:'9',section:'A',math:88,science:84,english:76,social:80,optional:'',optionalName:'',notes:'',created:Date.now()},
+    {id:uid(),name:'Deepak Magar',roll:7,class_:'9',section:'A',math:72,science:68,english:65,social:70,optional:'',optionalName:'',notes:'',created:Date.now()},
+    {id:uid(),name:'Kabita Tamang',roll:8,class_:'9',section:'B',math:55,science:60,english:70,social:58,optional:'',optionalName:'',notes:'',created:Date.now()},
+  ];
+  students=demo; save();
+  localStorage.setItem('edu_demo_loaded','1');
+  updateDashboard(); updateClassFilters(); renderStudents();
+}
+</script>
+</body>
+</html>
